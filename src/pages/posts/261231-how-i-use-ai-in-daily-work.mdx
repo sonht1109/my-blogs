@@ -81,7 +81,12 @@ The reviewer is always a **new** agent. It gets the requirement and the diff, bu
 
 If something is wrong, a fixer agent fixes it and the tests run again. After 3 failed rounds it stops and calls me, otherwise it can burn tokens forever.
 
-Is the functional test really needed when all unit tests are green? Yes. Recently I had a change where more than 1000 unit tests passed and the API tests passed too. Then the UI test failed: the new code saved ids as numbers, but the UI compared them as strings. No unit test caught that.
+Is the functional test really needed when all unit tests are green? Yes. **Unit tests alone are not enough to prove that my work is correct.** So AI must run a functional test too, and it can be one of these:
+
+- **UI**: use Playwright to open the browser and click through the feature like a real user.
+- **API**: seed the data, call the real API, then check the response and the database.
+
+All of the evidence (screenshots, requests, responses) will then be attached to the PR, so the reviewers can see it by themselves.
 
 ### 3. Many repos at the same time
 
