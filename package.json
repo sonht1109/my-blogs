@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": false,
   "author": "sonht1109",
-  "homepage": "https://blogs.sonht.io.vn",
+  "homepage": "https://blogs.sonht.top",
   "packageManager": "yarn@1.22.19",
   "scripts": {
     "dev": "next dev",

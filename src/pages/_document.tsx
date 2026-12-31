@@ -14,13 +14,13 @@ export default function Document() {
         <meta property="og:site_name" content={meta.title} />
         <meta
           property="og:image"
-          content="https://blogs.sonht.io.vn/large-preview.png"
+          content="https://blogs.sonht.top/large-preview.png"
         />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@sonht1109" />
         <meta
           name="twitter:image"
-          content="https://blogs.sonht.io.vn/large-preview.png"
+          content="https://blogs.sonht.top/large-preview.png"
         />
 
         <link rel="icon" href="/favicon.png" type="image/png" sizes="32x32" />

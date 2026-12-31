@@ -6,8 +6,8 @@ const matter = require("gray-matter");
 async function generate() {
   const feed = new RSS({
     title: `sonht1109's blog - Collection of software development knowledge`,
-    site_url: "https://blogs.sonht.io.vn",
-    feed_url: "https://blogs.sonht.io.vn/feed.xml",
+    site_url: "https://blogs.sonht.top",
+    feed_url: "https://blogs.sonht.top/feed.xml",
   });
 
   const posts = fs.readdirSync(

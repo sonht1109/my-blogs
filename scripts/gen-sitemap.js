@@ -1,7 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const url = "https://blogs.sonht.io.vn";
+const url = "https://blogs.sonht.top";
 
 function formatDateToYYYYMMDD(date) {
   const year = date.getFullYear();
