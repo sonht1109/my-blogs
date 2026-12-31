@@ -9,7 +9,7 @@ const config = {
         <div className="inline-flex sm:ml-auto sm:mt-0 mt-4 justify-center sm:justify-start">
           <a
             target="_blank"
-            href="https://sonht.io.vn"
+            href="https://sonht.top"
             className="ml-2 text-gray-500"
             rel="noreferrer"
           >
