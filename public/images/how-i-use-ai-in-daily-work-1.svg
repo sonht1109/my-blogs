@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 730" width="1000" height="730" role="img" aria-labelledby="title desc">
+  <title id="title">deliver on many repos</title>
+  <desc id="desc">The orchestrator runs in the parent folder. It opens one Rex tab for each child repo. The sessions talk through Rex messages and shared files.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker>
+    <style>
+      text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #1e293b; font-size: 18px; }
+      .b { font-weight: 700; }
+      .h { font-weight: 700; font-size: 21px; }
+      .s { font-size: 16px; fill: #475569; }
+      .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 17px; }
+      .mid { text-anchor: middle; }
+      .line { fill: none; stroke: #475569; stroke-width: 2; }
+    </style>
+  </defs>
+  <rect width="1000" height="730" rx="16" fill="#ffffff"/>
+  <rect x="16" y="16" width="968" height="698" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="38" y="50" class="m">services/</text>
+  <text x="38" y="74" class="s">parent folder</text>
+
+  <rect x="290" y="56" width="360" height="100" rx="12" fill="#ececff" stroke="#9370db" stroke-width="2"/>
+  <text x="470" y="96" class="h mid">Orchestrator</text>
+  <text x="470" y="130" class="m mid">/deliver ABC-123</text>
+
+  <rect x="46" y="244" width="848" height="202" rx="12" fill="#eef6ff" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text x="62" y="272" class="b">Rex tabs</text>
+  
+  <g>
+    <rect x="70" y="300" width="185" height="126" rx="10" fill="#ffffff" stroke="#9370db" stroke-width="1.5"/>
+    <path d="M70 336V310a10 10 0 0 1 10-10h165a10 10 0 0 1 10 10v26z" fill="#ececff" stroke="#9370db" stroke-width="1.5"/>
+    <text x="162.5" y="324" class="b mid">db-schema/</text>
+    <text x="162.5" y="366" class="t mid">Claude session</text>
+    <text x="162.5" y="396" class="s mid">code, test, review</text>
+  </g>
+  <g>
+    <rect x="275" y="300" width="185" height="126" rx="10" fill="#ffffff" stroke="#9370db" stroke-width="1.5"/>
+    <path d="M275 336V310a10 10 0 0 1 10-10h165a10 10 0 0 1 10 10v26z" fill="#ececff" stroke="#9370db" stroke-width="1.5"/>
+    <text x="367.5" y="324" class="b mid">notification/</text>
+    <text x="367.5" y="366" class="t mid">Claude session</text>
+    <text x="367.5" y="396" class="s mid">code, test, review</text>
+  </g>
+  <g>
+    <rect x="480" y="300" width="185" height="126" rx="10" fill="#ffffff" stroke="#9370db" stroke-width="1.5"/>
+    <path d="M480 336V310a10 10 0 0 1 10-10h165a10 10 0 0 1 10 10v26z" fill="#ececff" stroke="#9370db" stroke-width="1.5"/>
+    <text x="572.5" y="324" class="b mid">report-service/</text>
+    <text x="572.5" y="366" class="t mid">Claude session</text>
+    <text x="572.5" y="396" class="s mid">code, test, review</text>
+  </g>
+  <g>
+    <rect x="685" y="300" width="185" height="126" rx="10" fill="#ffffff" stroke="#9370db" stroke-width="1.5"/>
+    <path d="M685 336V310a10 10 0 0 1 10-10h165a10 10 0 0 1 10 10v26z" fill="#ececff" stroke="#9370db" stroke-width="1.5"/>
+    <text x="777.5" y="324" class="b mid">web-admin/</text>
+    <text x="777.5" y="366" class="t mid">Claude session</text>
+    <text x="777.5" y="396" class="s mid">code, test, review</text>
+  </g>
+
+  <g class="line">
+    <path d="M470 156V218M162.5 218H777.5"/>
+    <path d="M162.5 218V294" marker-end="url(#a)"/><path d="M367.5 218V294" marker-end="url(#a)"/><path d="M572.5 218V294" marker-end="url(#a)"/><path d="M777.5 218V294" marker-end="url(#a)"/>
+    <path d="M162.5 484H777.5"/>
+    <path d="M162.5 484V432" marker-end="url(#a)"/><path d="M367.5 484V432" marker-end="url(#a)"/><path d="M572.5 484V432" marker-end="url(#a)"/><path d="M777.5 484V432" marker-end="url(#a)"/>
+    <path d="M470 484V538" marker-end="url(#a)"/>
+    <path d="M656 106H938V630H796" marker-start="url(#a)" marker-end="url(#a)"/>
+  </g>
+  <text x="486" y="194" class="s">Rex: open a tab, send a message</text>
+  <text x="486" y="516" class="s">read the plan, write the status</text>
+  <text x="674" y="92" class="s">save progress, read status</text>
+
+  <rect x="150" y="544" width="640" height="144" rx="12" fill="#fffbeb" stroke="#d4a017" stroke-width="1.5"/>
+  <text x="470" y="574" class="mid"><tspan class="b">Shared files</tspan><tspan class="s" dx="10">notes/deliver/ABC-123/</tspan></text>
+  
+  <g>
+    <rect x="170" y="592" width="190" height="76" rx="8" fill="#ffffff" stroke="#d4a017" stroke-width="1.5"/>
+    <text x="265" y="624" class="m mid">state.md</text>
+    <text x="265" y="651" class="s mid">progress of all repos</text>
+  </g>
+  <g>
+    <rect x="375" y="592" width="190" height="76" rx="8" fill="#ffffff" stroke="#d4a017" stroke-width="1.5"/>
+    <text x="470" y="624" class="m mid">*.status.md</text>
+    <text x="470" y="651" class="s mid">one for each repo</text>
+  </g>
+  <g>
+    <rect x="580" y="592" width="190" height="76" rx="8" fill="#ffffff" stroke="#d4a017" stroke-width="1.5"/>
+    <text x="675" y="624" class="m mid">cross-repo.md</text>
+    <text x="675" y="651" class="s mid">notes between repos</text>
+  </g>
+</svg>
