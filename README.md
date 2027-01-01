@@ -37,6 +37,8 @@ Post content goes here.
 
 The post archive, tag pages, `/feed.xml`, and `/sitemap.xml` are generated from the page map. Edit `src/content/_meta.ts` to change the navigation links.
 
+Each post's title generates a 1200 × 630 social preview at `/og/<post-filename-without-extension>/image.png`. Other pages use `public/large-preview.png`.
+
 ## Deployment
 
 Use `yarn build` for a Next.js server or Vercel. For Cloudflare Pages, use `yarn build:static` with `out` as the output directory. Both builds generate their own Pagefind index.

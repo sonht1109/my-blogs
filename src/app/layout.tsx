@@ -6,6 +6,7 @@ import { Layout, Navbar, ThemeSwitch } from "nextra-theme-blog";
 import GoogleAnalytics from "@/components/ga";
 import SiteFooter from "@/components/SiteFooter";
 import { siteUrl } from "@/posts";
+import { socialMetadata } from "@/social";
 import "nextra-theme-blog/style.css";
 import "../globals.css";
 
@@ -16,15 +17,7 @@ export const metadata: Metadata = {
   authors: [{ name: "sonht1109" }],
   icons: { icon: "/favicon.png" },
   alternates: { types: { "application/rss+xml": "/feed.xml" } },
-  openGraph: {
-    siteName: "Blog created by sonht1109",
-    images: ["/large-preview.png"],
-  },
-  twitter: {
-    card: "summary_large_image",
-    site: "@sonht1109",
-    images: ["/large-preview.png"],
-  },
+  ...socialMetadata(),
 };
 
 export default async function RootLayout({
