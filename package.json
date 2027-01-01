@@ -23,6 +23,10 @@
     "react-dom": "19.3.1",
     "rss": "^1.2.2"
   },
+  "resolutions": {
+    "**/@ts-morph/common/minimatch": "11.0.33",
+    "katex": "0.19.8"
+  },
   "devDependencies": {
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
