@@ -1,9 +1,11 @@
+"use client";
+
 import Giscus from "@giscus/react";
-import { useRouter } from "next/router";
+import { usePathname } from "next/navigation";
 import { useTheme } from "nextra-theme-blog";
 
 const CommentSection = () => {
-  const { pathname } = useRouter();
+  const pathname = usePathname();
   const { resolvedTheme } = useTheme();
 
   return (

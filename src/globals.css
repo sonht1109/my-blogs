@@ -1,7 +1,40 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+article > header {
+  flex-wrap: wrap;
+}
 
-.fyi-content-container p:last-child {
-  margin: 0;
+.nextra-search {
+  margin-inline-start: auto;
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.site-footer span {
+  margin-inline-end: auto;
+}
+
+.site-footer svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+@media (max-width: 32rem) {
+  header > button {
+    margin-inline-start: auto;
+  }
+
+  .nextra-search {
+    order: 1;
+    width: 100%;
+  }
+
+  .site-footer span {
+    width: 100%;
+  }
 }

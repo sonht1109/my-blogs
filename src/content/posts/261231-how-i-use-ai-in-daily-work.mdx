@@ -1,0 +1,253 @@
+---
+title: How I use AI in daily work
+author: sonht1109
+date: 2026-12-31
+description: One command, from JIRA ticket to a PR that is ready to merge. Another one to review PRs of my teammates. And Rex, the terminal where all of my AI sessions live. This is how I work with AI every day, and what I still have to do by myself.
+tags:
+  - ai
+  - workflow
+keywords:
+  - ai
+  - claude code
+  - ai agent
+  - skills
+  - rex
+  - terminal
+  - code review
+  - workflow
+---
+
+In my `patch-package` post, I said that I was too busy adopting AI to write new posts. Okay, so now it's time to show what I was busy with hahaha.
+
+These days, most of my tasks start with one line in the terminal:
+
+```bash
+/deliver ABC-123
+```
+
+`ABC-123` is a JIRA ticket. Some hours later, I have a PR (or 4 PRs in 4 repos) with code, tests, test evidence and a review already done. In between, I answer some questions and read one document.
+
+Sounds magic? It's not. Let's see what is behind it.
+
+## It didn't start like this
+
+One year ago, I only had a few prompt files for Copilot: one to write unit tests, one to write commit messages, one to search code. I copied the ticket into the chat, asked for code, read it, asked again, and so on.
+
+It worked, but **I had to connect everything by myself**. I had to remind AI of the same things in every chat: our conventions, how to run the tests, don't touch that file, and please check the other service too.
+
+So I moved those reminders into files. In Claude Code they are called **skills**: a markdown file that tells AI how to do one kind of job. First I had small ones: read a JIRA ticket, write a plan, write tests, review code, create a PR. Then I noticed that I always called them in the same order. So why did I still call them by hand?
+
+That's how `deliver` was born. It does not do much by itself, it just runs the other skills in the right order and stops when it needs me.
+
+All of these skills are in my public repo: [vscode-copilot-kit](https://github.com/sonht1109/vscode-copilot-kit). This post only tells the main idea, so please visit the repo if you want more detail.
+
+## From JIRA ticket to ready PR
+
+```mermaid
+flowchart TD
+  A[JIRA ticket] --> B[Write the spec]
+  B --> C{I approve the spec?}
+  C -- "no, change this" --> B
+  C -- yes --> D[Implement]
+  D --> E[Unit test + functional test + review]
+  E -- "found problems" --> F[Fix]
+  F --> E
+  E -- "all good" --> G[Open the PR]
+  G --> H[Watch CI, Copilot, SonarQube and comments]
+  H --> I[Ready to merge]
+```
+
+### 1. Spec first, no code
+
+AI reads the ticket, the parent story and the real code, then writes a spec: requirements, design, which repos to change, test cases and a list of tasks.
+
+The most important part for me is **the questions**. A ticket never tells everything. What if the email fails? Who is allowed to call this API? What about the old rows in the database? Before, AI just guessed, and I only found the guess when I read the code. Now it has to ask, and every question must come with its own proposal. So most of the time I just reply "Q1 ok, Q2 yes, Q3 out of scope".
+
+Then I read the spec and approve it. Nothing is coded before that.
+
+If you only take one thing from this post, take this one: **review the spec carefully, because a wrong line in the spec becomes hundreds of wrong lines in the code.**
+
+### 2. Implement, test, review, fix
+
+After my approval, one agent writes the code. Then other agents run the unit tests, call the real API or click on the real UI on my local machine, and review the diff.
+
+The reviewer is always a **new** agent. It gets the requirement and the diff, but it does not get the notes of the agent that wrote the code. It's the same with humans, right? We are bad at reviewing our own code.
+
+If something is wrong, a fixer agent fixes it and the tests run again. After 3 failed rounds it stops and calls me, otherwise it can burn tokens forever.
+
+Is the functional test really needed when all unit tests are green? Yes. **Unit tests alone are not enough to prove that my work is correct.** So AI must run a functional test too, and it can be one of these:
+
+- **UI**: use Playwright to open the browser and click through the feature like a real user.
+- **API**: seed the data, call the real API, then check the response and the database.
+
+All of the evidence (screenshots, requests, responses) will then be attached to the PR, so the reviewers can see it by themselves.
+
+### 3. Many repos at the same time
+
+We have many services, so one ticket often touches 2 to 4 repos. All of them are cloned into one parent folder, and that's where I run `deliver`.
+
+![deliver opens one Rex tab for each child repo](/images/how-i-use-ai-in-daily-work-1.svg)
+
+The session in the parent folder is the **orchestrator**. It gets the spec done with me, and the spec decides which repos to change and in which order to merge. Then it opens one tab in Rex (my terminal, I will introduce it below) for each child repo and starts a new Claude session there. From now on, the orchestrator doesn't touch the code. The child sessions do the work, all in parallel.
+
+But they don't share a chat, so how do they talk to each other? In 2 ways:
+
+- **Rex**: the orchestrator opens the tabs, and can type a message into any of them later. For example: "pause until tomorrow" or "the spec changed, read it again".
+- **Files**: the orchestrator saves the progress of all repos in a state file. Each child session writes its own status file, and the orchestrator reads it to know who is done. There is also a note file for things like "hey, your API contract is wrong".
+
+Why not only messages? Because a session can die, but a file can't. Thanks to the state file, I can close everything, come back tomorrow and say `resume deliver`.
+
+### 4. PR is open, but not done yet
+
+A new session opens the PR with the description, the test table and the evidence. Then it watches the PR, because in my team a PR has to go through a few more gates:
+
+- **CI**: lint and tests.
+- **Copilot code review**: it leaves comments on the diff, like a teammate who never sleeps.
+- **SonarQube quality gate**: bugs, code smells, security issues, duplicated code, test coverage.
+- **My teammates**: the real humans 🧑‍💻
+
+Before, this was the boring part. Push, wait 10 minutes, SonarQube is red, fix, push again, then Copilot has 5 new comments... Now AI takes care of all of them. It wakes up when something changes, reads the failed check or the comment, and compares it with the real code first:
+
+- It's right: fix it, run the tests again, push, reply with the commit and resolve the thread.
+- It's wrong: reply with the reason, don't change the code.
+- Not sure: ask me.
+
+Whether the comment is right or wrong, it must have evidence before replying.
+
+Then it waits for the next round, and does it again. When all the gates are green, the comments are resolved and my teammates approved, it can merge into `develop`. For `main`, I want it to ask me first.
+
+## Rex, where all of them live
+
+One `deliver` can open 4 sessions to code, and later 4 more to watch the PRs. Add some PR reviews, and there are a lot of AI sessions to manage. So where do I put them?
+
+My answer is [Rex](https://www.superlogical.com/rex). It's a new terminal with a built-in multiplexer, so think of it as a terminal and `tmux` in one app. I'm using it every day now, and I really recommend it. Here is why:
+
+**AI can control it.** This is the biggest one. Rex has a CLI to open a tab, split a pane, type into a pane or read its output. So `deliver` just runs something like this for each repo:
+
+```bash
+rex window new web-admin -c ~/projects/web-admin --focus=false -- zsh -ic 'claude "<what to do>"'
+```
+
+A new tab shows up with a new Claude Code session working in that repo, and my focus stays where it is. If that session has a question, I open its tab and answer. When it's done, it closes its own tab. I also ask AI to open the spec or the review file in a pane right below, so I can read it next to the chat.
+
+**Sessions don't die.** They run on a Rex server, and the app only connects to it. My agents run on a Linux server, and I open them from my Mac. I can close the laptop, and they keep working.
+
+**It feels local.** I can paste a screenshot from my Mac into Claude Code on the remote server, and it just works. If you ever tried that over plain SSH, you know the pain.
+
+To teach your agents how to use it, run this once:
+
+```bash
+rex skill setup
+```
+
+One note: a tool that can type into any of your terminals is powerful, so be careful about what you allow your AI to run.
+
+And if you already love `tmux`, no need to change. `deliver` works with `tmux` too, the idea is the same: **one task, one session, one tab.**
+
+## An example
+
+A feature from this month needed 4 repos: database schema, notification service, report service and the admin web.
+
+- 10:00 - I run `deliver`.
+- 10:13 - The spec is ready, with 7 questions for me.
+- 11:20 - I answered them, changed a few things and approved the spec. 4 Rex tabs open, one for each repo.
+- 11:43 - The 2 small repos are done.
+- 16:00 - All 4 repos are done. The admin web had to wait for me, since AI was not allowed to log in by itself.
+- 16:04 - 4 PRs are open and linked to each other.
+- 18:00 - The last PR is merged.
+
+And no, it was not perfect. When I reviewed the PR, I realized that some piece of logic was not correct. AI did not miss it, my spec did. So I left a comment, then the session fixed the code, the spec was updated too, and another repo got a small change to match.
+
+You see, my time went to the questions, the spec and the PR. Not to typing code.
+
+## Review PRs with AI
+
+The other half of my day is PRs from my teammates. I have another command for that:
+
+```bash
+/review-pr-ocr <PR link>
+```
+
+It uses [open-code-review](https://github.com/alibaba/open-code-review) to go through the diff file by file, so no file is skipped silently. But a normal AI review only looks at the diff, and I think the worst bugs are not in the diff. So I added some more checks:
+
+- **Requirement**: read the ticket. Does the code really do what the ticket asks? Does it do something that nobody asked for?
+- **Security**: a separate pass. For each API, find the exact line that checks the role and the company. "It has a middleware" is not an answer.
+- **Other services**: search the other repos for who uses this API, this column, this event. For example, one PR removed an option from the API, but the admin web still showed that option. The diff looked totally fine by itself.
+- **Deploy**: which service must go first? What happens to old data?
+
+The result is a file on my machine with critical issues (C1, C2...) and medium issues (M1, M2...). **It never posts to the PR by itself.** I read it, open the code, and drop what I don't agree with. Then I say something like "post M2 as an out of scope suggestion" or "can approve".
+
+Why not let it post everything? Because my name is on that comment. If I send 10 comments and 6 of them are noise, next time nobody will read them. I wouldn't either.
+
+I have more than 60 of these review files since the middle of November. Honestly, I could not check the other repos this carefully for each PR by hand.
+
+## Investigate bugs with AI
+
+This one doesn't need any big workflow. Just connect AI to your tools via MCP (a CLI works too) and give it some context.
+
+Before, for each bug I had to open Sentry, copy the stack trace, jump to Grafana, guess the right query, find the request in thousands of log lines, then go back to the code. Now I just paste the Sentry link and ask "why?":
+
+1. **Sentry**: read the error, the stack trace, when it started and how often it happens.
+2. **Grafana**: find the logs of that request, and follow it through other services.
+3. **Code**: match the logs with the code and tell me the root cause, with evidence.
+
+The tools are only half of it, **the context is the other half**. Without it, AI wastes a lot of time guessing. So I wrote a small file which tells it: which namespace is production, which labels to use in the log query, which service calls which, where to find the database schema, and how each feature flows.
+
+## What I learned
+
+**1. Give AI a process, not only a prompt.** A better prompt gives one better answer. A process with checks gives a result I can trust more, even when one step is wrong.
+
+**2. Keep the context small.** At first, the same session wrote the code and then watched the PR. Every time it woke up, it read the whole long conversation again, just to see "CI is still running". Expensive! Now a fresh session with a small context does the watching.
+
+**3. Not every step needs the best model.** Running tests is fine with a small model. Writing and reviewing code is not.
+
+**4. Ask for evidence.** "All tests passed" is just a sentence. I want the command, the numbers, the response or the screenshot.
+
+**5. When AI makes a mistake, fix the skill, not only the code.** If I only fix the code, I will see the same mistake next week. That's why my skill repo had around 50 small releases in about one month hahaha.
+
+**6. Continuously improve.** Nothing is perfect. I use it, review it, and improve it. In this AI era, everything becomes outdated very soon.
+
+## So what is left for me?
+
+Quite a lot, actually:
+
+- Decide what to build and what is out of scope.
+- Answer the questions that only a human in the company can answer.
+- Read the spec and the PR.
+- Take the responsibility. When production is down, nobody accepts "AI wrote it".
+
+I write much less code than before, but I read and decide much more. And to be honest, that is more tiring than typing code.
+
+It's also not for everything. For a one-line fix, a full spec with 5 agents is overkill. Just fix it.
+
+## Conclusion
+
+That's how I use AI in my daily work. If you want to try it or read the skills, visit [vscode-copilot-kit](https://github.com/sonht1109/vscode-copilot-kit), the README shows how to set it up.
+
+But I don't think you need to copy my setup. Start small: look at what you repeat to AI every day, write it into a file, and let AI read it. Do that a few times and you will have your own `deliver`.
+
+## Appendix: agent-plugins
+
+`vscode-copilot-kit` tells AI **how to work**. But I also need some tools around the AI itself, so I built [agent-plugins](https://github.com/sonht1109/agent-plugins) and plugged it into my harness along with the kit:
+
+- **agent-guards**: blocks AI from reading protected files, and hides secrets before the model can see them.
+- **agent-autoformat**: formats the files that AI edited with your own `prettier`, one time, when AI finishes.
+- **agent-notify**: sends me a Telegram message when AI replies, asks a question, needs a permission or fails. Very useful when many sessions run at the same time (and for me, since I mostly work on my server).
+- **agent-statusline**: a nicer status line for the terminal.
+
+They work with Claude Code, Codex, GitHub Copilot, OpenCode and some other tools. You don't need to install all of them, just pick what you want. For example, with Claude Code:
+
+```bash
+claude plugin marketplace add sonht1109/agent-plugins
+claude plugin install agent-guards@agent-plugins
+```
+
+It's open source, so feel free to try.
+
+## References
+
+- [vscode-copilot-kit](https://github.com/sonht1109/vscode-copilot-kit)
+- [agent-plugins](https://github.com/sonht1109/agent-plugins)
+- [Rex](https://www.superlogical.com/rex)
+- [Claude Code - Skills](https://code.claude.com/docs/en/skills)
+- [open-code-review](https://github.com/alibaba/open-code-review)

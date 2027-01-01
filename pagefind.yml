@@ -1,0 +1,4 @@
+glob: "posts/*.html"
+# Skip the blog theme's byline, tag links and Back button in search snippets.
+exclude_selectors:
+  - 'main > div[class~="x:mb-8"]'
